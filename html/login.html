@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户登录</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); width: 350px; }
+        h2 { text-align: center; color: #333; margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; color: #666; font-size: 14px; }
+        input { width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; transition: border 0.3s; }
+        input:focus { border-color: #007bff; outline: none; }
+        button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #0056b3; }
+        .footer { text-align: center; margin-top: 15px; font-size: 14px; }
+        .footer a { color: #28a745; text-decoration: none; font-weight: bold; }
+        #msg { text-align: center; font-size: 14px; min-height: 20px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>欢迎登录</h2>
+    
+    <label>账号 (user_id)</label>
+    <input type="text" id="username" placeholder="请输入用户名">
+
+    <label>密码</label>
+    <input type="password" id="password" placeholder="请输入密码">
+
+    <button onclick="handleLogin()">登录</button>
+
+    <div id="msg"></div>
+
+    <div class="footer">
+        还没有账号？<a href="index.html">立即注册</a>
+    </div>
+</div>
+
+<script>
+    async function handleLogin() {
+        const usernameInput = document.getElementById('username').value.trim();
+        const passwordInput = document.getElementById('password').value;
+        const msg = document.getElementById('msg');
+
+        if (!usernameInput || !passwordInput) {
+            showMsg("请完整填写账号和密码", "red");
+            return;
+        }
+
+        try {
+            // 注意：端口需与后端 PORT=8000 保持一致
+            const response = await fetch('http://localhost:8000/api/login', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json' 
+                },
+                body: JSON.stringify({ 
+                    username: usernameInput, 
+                    password: passwordInput 
+                })
+            });
+
+            // 如果后端返回了非 200 状态码，仍需尝试解析 JSON
+            const result = await response.json();
+
+            if (result.code === 200) {
+                showMsg("登录成功！欢迎回来 " + result.user, "green");
+                // 实际开发中这里会存储 Token 并跳转
+                // localStorage.setItem('token', result.token); 
+            } else {
+                showMsg(result.message || "登录失败", "red");
+            }
+        } catch (error) {
+            console.error("请求出错:", error);
+            showMsg("连接服务器失败，请检查后端服务", "orange");
+        }
+    }
+
+    function showMsg(text, color) {
+        const msg = document.getElementById('msg');
+        msg.innerText = text;
+        msg.style.color = color;
+    }
+</script>
+
+</body>
+</html>

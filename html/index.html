@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户注册</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); width: 350px; }
+        h2 { text-align: center; color: #333; margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; color: #666; font-size: 14px; }
+        input { width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; transition: border 0.3s; }
+        input:focus { border-color: #007bff; outline: none; }
+        button { width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #218838; }
+        .footer { text-align: center; margin-top: 15px; font-size: 14px; }
+        .footer a { color: #007bff; text-decoration: none; }
+        #msg { text-align: center; font-size: 14px; min-height: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>新用户注册</h2>
+    
+    <label>用户名 (user_id)</label>
+    <input type="text" id="username" placeholder="请输入用户名">
+
+    <label>设置密码</label>
+    <input type="password" id="password" placeholder="请输入密码">
+
+    <label>确认密码</label>
+    <input type="password" id="confirmPassword" placeholder="请再次输入密码">
+
+    <button onclick="handleRegister()">立即注册</button>
+
+    <div id="msg"></div>
+
+    <div class="footer">
+        已有账号？<a href="login.html">去登录</a>
+    </div>
+</div>
+
+<script>
+    async function handleRegister() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const msg = document.getElementById('msg');
+
+        // 1. 前端基础校验
+        if (!username || !password) {
+            showMsg("用户名和密码不能为空", "red");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            showMsg("两次输入的密码不一致", "red");
+            return;
+        }
+
+        try {
+            // 2. 发起请求 (确保端口与后端 8888 一致)
+            const response = await fetch('http://localhost:8000/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    username: username, 
+                    password: password 
+                })
+            });
+
+            const result = await response.json();
+
+            // 3. 处理结果
+            if (result.code === 200) {
+                showMsg("注册成功！3秒后跳转登录...", "green");
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 3000);
+            } else {
+                showMsg(result.message || "注册失败", "red");
+            }
+        } catch (error) {
+            showMsg("无法连接服务器，请检查后端是否启动", "orange");
+        }
+    }
+
+    function showMsg(text, color) {
+        const msg = document.getElementById('msg');
+        msg.innerText = text;
+        msg.style.color = color;
+    }
+</script>
+
+</body>
+</html>
